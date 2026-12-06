@@ -7,6 +7,7 @@ import model.TrukSampah;
 import service.PengelolaSampah;
 
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 
@@ -21,22 +22,39 @@ public class KendaraanPanel extends Halaman {
 
     public KendaraanPanel(PengelolaSampah service, Runnable ubah) {
         super(service, ubah, "Data Kendaraan");
+        setBackground(Tema.BG_APP);
+        setOpaque(true);
+
         cJenis.addItem(TrukSampah.NAMA);
         cJenis.addItem(TrukB3.NAMA);
         cJenis.addItem(MotorRodaTiga.NAMA);
 
-        JButton tambah = Tema.tombol("Tambah", true);
+        JButton tambah = Tema.tombol("Tambah", false, true);
         JButton rusak = Tema.tombol("Tandai rusak", false);
-        JButton tersedia = Tema.tombol("Tandai tersedia", false);
+        JButton tersedia = Tema.tombol("Tandai tersedia", true);
         JButton hapus = Tema.tombol("Hapus terpilih", false);
-        JPanel form = Tema.formDuaBaris(new Component[]{Tema.kolomForm("Jenis", cJenis),
-                Tema.kolomForm("Plat nomor", fPlat), Tema.kolomForm("Kapasitas (kg)", fKapasitas)},
-                tambah, rusak, tersedia, hapus);
 
-        JPanel utama = new JPanel(new BorderLayout(0, 14));
+        JPanel form = Tema.formDuaBaris(
+                new Component[]{
+                        Tema.kolomForm("Jenis", cJenis),
+                        Tema.kolomForm("Plat nomor", fPlat),
+                        Tema.kolomForm("Kapasitas (kg)", fKapasitas)
+                },
+                tambah, rusak, tersedia, hapus
+        );
+        JPanel kartuForm = Tema.kartu(new BorderLayout(0, 8));
+        kartuForm.add(Tema.judulKartu("Tambah / Kelola Kendaraan"), BorderLayout.NORTH);
+        kartuForm.add(form, BorderLayout.CENTER);
+
+        JPanel kartuTabel = Tema.kartu(new BorderLayout(0, 10));
+        kartuTabel.add(Tema.judulKartu("Daftar Kendaraan"), BorderLayout.NORTH);
+        kartuTabel.add(Tema.gulung(tabel), BorderLayout.CENTER);
+
+        JPanel utama = new JPanel(new BorderLayout(0, 16));
         utama.setOpaque(false);
-        utama.add(form, BorderLayout.NORTH);
-        utama.add(Tema.gulung(tabel), BorderLayout.CENTER);
+        utama.setBorder(new EmptyBorder(16, 20, 18, 20));
+        utama.add(kartuForm, BorderLayout.NORTH);
+        utama.add(kartuTabel, BorderLayout.CENTER);
         add(utama, BorderLayout.CENTER);
 
         tambah.addActionListener(e -> tambah());

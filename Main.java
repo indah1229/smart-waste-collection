@@ -27,6 +27,15 @@ public class Main {
         SwingUtilities.invokeLater(() -> {
             try {
                 UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
+                UIManager.put("Panel.background", ui.Tema.BG_APP);
+                UIManager.put("OptionPane.background", java.awt.Color.WHITE);
+                UIManager.put("OptionPane.messageForeground", ui.Tema.NAVY);
+                UIManager.put("Button.font", ui.Tema.F_TEBAL);
+                UIManager.put("Label.font", ui.Tema.F_BIASA);
+                UIManager.put("TextField.font", ui.Tema.F_BIASA);
+                UIManager.put("ComboBox.font", ui.Tema.F_BIASA);
+                UIManager.put("Table.font", ui.Tema.F_BIASA);
+                UIManager.put("TableHeader.font", ui.Tema.F_TEBAL);
             } catch (Exception ignored) {
                 // tetap pakai tampilan bawaan
             }

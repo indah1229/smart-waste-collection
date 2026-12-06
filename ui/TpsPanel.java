@@ -4,6 +4,7 @@ import model.TempatPenampungan;
 import service.PengelolaSampah;
 
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 
@@ -18,18 +19,34 @@ public class TpsPanel extends Halaman {
 
     public TpsPanel(PengelolaSampah service, Runnable ubah) {
         super(service, ubah, "Data TPS");
+        setBackground(Tema.BG_APP);
+        setOpaque(true);
 
-        JButton tambah = Tema.tombol("Tambah", true);
-        JButton ubahBtn = Tema.tombol("Ubah terpilih", false);
+        JButton tambah = Tema.tombol("Tambah", false, true);
+        JButton ubahBtn = Tema.tombol("Ubah terpilih", true);
         JButton hapus = Tema.tombol("Hapus terpilih", false);
-        JPanel form = Tema.formDuaBaris(new Component[]{Tema.kolomForm("Nama TPS", fNama),
-                Tema.kolomForm("Lokasi", fLokasi), Tema.kolomForm("Kapasitas (kg)", fKapasitas)},
-                tambah, ubahBtn, hapus);
 
-        JPanel utama = new JPanel(new BorderLayout(0, 14));
+        JPanel form = Tema.formDuaBaris(
+                new Component[]{
+                        Tema.kolomForm("Nama TPS", fNama),
+                        Tema.kolomForm("Lokasi", fLokasi),
+                        Tema.kolomForm("Kapasitas (kg)", fKapasitas)
+                },
+                tambah, ubahBtn, hapus
+        );
+        JPanel kartuForm = Tema.kartu(new BorderLayout(0, 8));
+        kartuForm.add(Tema.judulKartu("Tambah / Ubah TPS"), BorderLayout.NORTH);
+        kartuForm.add(form, BorderLayout.CENTER);
+
+        JPanel kartuTabel = Tema.kartu(new BorderLayout(0, 10));
+        kartuTabel.add(Tema.judulKartu("Daftar TPS"), BorderLayout.NORTH);
+        kartuTabel.add(Tema.gulung(tabel), BorderLayout.CENTER);
+
+        JPanel utama = new JPanel(new BorderLayout(0, 16));
         utama.setOpaque(false);
-        utama.add(form, BorderLayout.NORTH);
-        utama.add(Tema.gulung(tabel), BorderLayout.CENTER);
+        utama.setBorder(new EmptyBorder(16, 20, 18, 20));
+        utama.add(kartuForm, BorderLayout.NORTH);
+        utama.add(kartuTabel, BorderLayout.CENTER);
         add(utama, BorderLayout.CENTER);
 
         tabel.getSelectionModel().addListSelectionListener(e -> isiFormDariBaris());
