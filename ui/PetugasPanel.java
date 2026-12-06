@@ -4,6 +4,7 @@ import model.Petugas;
 import service.PengelolaSampah;
 
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 
@@ -17,17 +18,34 @@ public class PetugasPanel extends Halaman {
 
     public PetugasPanel(PengelolaSampah service, Runnable ubah) {
         super(service, ubah, "Data Petugas");
+        setBackground(Tema.BG_APP);
+        setOpaque(true);
+
         fPeran.setText("Petugas Pengangkut");
 
-        JButton tambah = Tema.tombol("Tambah", true);
+        JButton tambah = Tema.tombol("Tambah", false, true);
         JButton hapus = Tema.tombol("Hapus terpilih", false);
-        JPanel form = Tema.formDuaBaris(new Component[]{Tema.kolomForm("Nama", fNama),
-                Tema.kolomForm("Peran", fPeran)}, tambah, hapus);
 
-        JPanel utama = new JPanel(new BorderLayout(0, 14));
+        JPanel form = Tema.formDuaBaris(
+                new Component[]{
+                        Tema.kolomForm("Nama", fNama),
+                        Tema.kolomForm("Peran", fPeran)
+                },
+                tambah, hapus
+        );
+        JPanel kartuForm = Tema.kartu(new BorderLayout(0, 8));
+        kartuForm.add(Tema.judulKartu("Tambah / Kelola Petugas"), BorderLayout.NORTH);
+        kartuForm.add(form, BorderLayout.CENTER);
+
+        JPanel kartuTabel = Tema.kartu(new BorderLayout(0, 10));
+        kartuTabel.add(Tema.judulKartu("Daftar Petugas"), BorderLayout.NORTH);
+        kartuTabel.add(Tema.gulung(tabel), BorderLayout.CENTER);
+
+        JPanel utama = new JPanel(new BorderLayout(0, 16));
         utama.setOpaque(false);
-        utama.add(form, BorderLayout.NORTH);
-        utama.add(Tema.gulung(tabel), BorderLayout.CENTER);
+        utama.setBorder(new EmptyBorder(16, 20, 18, 20));
+        utama.add(kartuForm, BorderLayout.NORTH);
+        utama.add(kartuTabel, BorderLayout.CENTER);
         add(utama, BorderLayout.CENTER);
 
         tambah.addActionListener(e -> {
