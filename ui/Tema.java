@@ -8,6 +8,7 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 import javax.swing.table.TableCellRenderer;
 import java.awt.*;
+import java.io.File;
 import java.net.URL;
 import java.util.Collection;
 import java.util.function.Function;
@@ -163,31 +164,65 @@ public final class Tema {
         return p;
     }
 
-    /** Komponen logo EcoNode dengan dukungan gambar aset dan fallback teks. */
+    /** Komponen logo EcoNode dengan dukungan classpath resource, file lokal, dan teks branding. */
     public static JComponent logoEcoNode(int tinggi) {
-        String[] kandidatPath = {"/logo-econode.png", "/images/logo-econode.png", "/econode-logo.png"};
-        for (String path : kandidatPath) {
-            URL url = Tema.class.getResource(path);
+        JComponent ikonLogo = null;
+        String[] namaFile = {
+                "logo-econode.png",
+                "logo-econode.jpg",
+                "logo-econode.jpeg",
+                "EcoNode_smart_waste_logo_design_92dac1de_2K.jpg.jpeg"
+        };
+
+        for (String nama : namaFile) {
+            URL url = Tema.class.getResource("/" + nama);
             if (url != null) {
-                ImageIcon raw = new ImageIcon(url);
-                if (raw.getIconWidth() > 0 && raw.getIconHeight() > 0) {
-                    int lebar = Math.max(1, (int) Math.round((double) raw.getIconWidth() * tinggi / raw.getIconHeight()));
-                    Image scaled = raw.getImage().getScaledInstance(lebar, tinggi, Image.SCALE_SMOOTH);
-                    return new JLabel(new ImageIcon(scaled));
-                }
+                ikonLogo = buatLabelLogo(new ImageIcon(url), tinggi);
+                if (ikonLogo != null) break;
             }
         }
-        JPanel box = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+
+        if (ikonLogo == null) {
+            String[] pathLokal = {"resources", "src/resources", "../resources", "assets"};
+            for (String folder : pathLokal) {
+                for (String nama : namaFile) {
+                    File f = new File(folder, nama);
+                    if (f.exists() && f.isFile()) {
+                        ikonLogo = buatLabelLogo(new ImageIcon(f.getAbsolutePath()), tinggi);
+                        if (ikonLogo != null) break;
+                    }
+                }
+                if (ikonLogo != null) break;
+            }
+        }
+
+        JPanel box = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         box.setOpaque(false);
+        if (ikonLogo != null) {
+            box.add(ikonLogo);
+        }
+
+        int ukuranTeks = Math.max(15, Math.min(24, tinggi - 8));
         JLabel eco = new JLabel("Eco");
-        eco.setFont(new Font("SansSerif", Font.BOLD, Math.max(16, tinggi - 4)));
+        eco.setFont(new Font("SansSerif", Font.BOLD, ukuranTeks));
         eco.setForeground(PIST_D);
         JLabel node = new JLabel("Node");
-        node.setFont(new Font("SansSerif", Font.BOLD, Math.max(16, tinggi - 4)));
+        node.setFont(new Font("SansSerif", Font.BOLD, ukuranTeks));
         node.setForeground(DENIM_D);
         box.add(eco);
         box.add(node);
         return box;
+    }
+
+    private static JComponent buatLabelLogo(ImageIcon raw, int tinggi) {
+        if (raw == null || raw.getIconWidth() <= 0 || raw.getIconHeight() <= 0) {
+            return null;
+        }
+        int lebar = Math.max(1, (int) Math.round((double) raw.getIconWidth() * tinggi / raw.getIconHeight()));
+        Image scaled = raw.getImage().getScaledInstance(lebar, tinggi, Image.SCALE_SMOOTH);
+        JLabel label = new JLabel(new ImageIcon(scaled));
+        label.setOpaque(false);
+        return label;
     }
 
     public static DefaultTableModel modelTabel(String... kolom) {

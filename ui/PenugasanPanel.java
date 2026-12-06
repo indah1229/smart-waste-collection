@@ -8,6 +8,7 @@ import model.TempatPenampungan;
 import service.PengelolaSampah;
 
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.time.LocalDate;
@@ -29,6 +30,9 @@ public class PenugasanPanel extends Halaman {
 
     public PenugasanPanel(PengelolaSampah service, Runnable ubah) {
         super(service, ubah, "Penugasan");
+        setBackground(Tema.BG_APP);
+        setOpaque(true);
+
         Tema.teks(cTps, t -> t.getNama() + " (" + t.getPrioritas().getLabel() + ", "
                 + String.format("%.0f", t.getVolumeTerisi()) + " kg)");
         Tema.teks(cKendaraan, k -> k.getPlatNomor() + " - " + k.getJenisKendaraan() + " (" + String.format("%.0f", k.getKapasitas()) + " kg)");
@@ -37,11 +41,13 @@ public class PenugasanPanel extends Halaman {
         fJam.setText("08:00");
 
         JPanel form = Tema.kartu(new GridLayout(2, 1, 0, 12));
+        form.add(Tema.judulKartu("Buat Penugasan Baru"));
         JPanel baris1 = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
         baris1.setOpaque(false);
         baris1.add(Tema.kolomForm("TPS (terurut prioritas)", cTps));
         baris1.add(Tema.kolomForm("Kendaraan tersedia", cKendaraan));
         baris1.add(Tema.kolomForm("Petugas", cPetugas));
+
         JPanel baris2 = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
         baris2.setOpaque(false);
         baris2.add(Tema.kolomForm("Tanggal (yyyy-MM-dd)", fTanggal));
@@ -52,19 +58,28 @@ public class PenugasanPanel extends Halaman {
         bungkus.add(Box.createVerticalStrut(18), BorderLayout.NORTH);
         bungkus.add(tugaskan, BorderLayout.CENTER);
         baris2.add(bungkus);
-        form.add(baris1);
-        form.add(baris2);
 
-        JPanel selesai = Tema.kartu(new FlowLayout(FlowLayout.LEFT, 12, 0));
+        JPanel kontenForm = new JPanel(new GridLayout(2, 1, 0, 10));
+        kontenForm.setOpaque(false);
+        kontenForm.add(baris1);
+        kontenForm.add(baris2);
+        form.add(kontenForm);
+
+        JPanel kartuTabel = Tema.kartu(new BorderLayout(0, 10));
+        kartuTabel.add(Tema.judulKartu("Daftar Penugasan"), BorderLayout.NORTH);
+        kartuTabel.add(Tema.gulung(tabel), BorderLayout.CENTER);
+
+        JPanel selesai = Tema.kartu(new FlowLayout(FlowLayout.LEFT, 12, 4));
         selesai.add(Tema.label("Selesaikan penugasan terpilih. Volume terangkut (kg):"));
         selesai.add(fVolume);
-        JButton btnSelesai = Tema.tombol("Selesaikan pengangkutan", true);
+        JButton btnSelesai = Tema.tombol("Selesaikan pengangkutan", false, true);
         selesai.add(btnSelesai);
 
-        JPanel utama = new JPanel(new BorderLayout(0, 14));
+        JPanel utama = new JPanel(new BorderLayout(0, 16));
         utama.setOpaque(false);
+        utama.setBorder(new EmptyBorder(16, 20, 18, 20));
         utama.add(form, BorderLayout.NORTH);
-        utama.add(Tema.gulung(tabel), BorderLayout.CENTER);
+        utama.add(kartuTabel, BorderLayout.CENTER);
         utama.add(selesai, BorderLayout.SOUTH);
         add(utama, BorderLayout.CENTER);
 
